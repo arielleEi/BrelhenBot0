@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BrelhenBot0 — Chasseur de clients sans site web</title>
+<style>
+  :root {
+    --bg: #0a0a0b; --card: #131316; --card2: #1a1a1f; --border: #26262c;
+    --text: #f2f2f3; --muted: #9a9aa3; --accent: #7c5cff; --accent2: #a78bfa;
+    --green: #2dd4a7; --amber: #f5a524; --red: #f31260; --blue: #38bdf8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    min-height: 100vh; padding-bottom: 60px;
+  }
+  header {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(10,10,11,.85); backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border); padding: 14px 20px;
+    display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+  }
+  .logo { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 18px; }
+  .logo .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--green); box-shadow: 0 0 12px var(--green); }
+  .logo span.sub { font-weight: 400; color: var(--muted); font-size: 13px; }
+  .container { max-width: 1100px; margin: 0 auto; padding: 24px 20px; }
+
+  .scan-box {
+    background: linear-gradient(135deg, #16161b 0%, #131318 100%);
+    border: 1px solid var(--border); border-radius: 16px; padding: 22px;
+    display: flex; flex-direction: column; gap: 14px;
+  }
+  .scan-box h1 { font-size: 22px; font-weight: 800; }
+  .scan-box h1 em { color: var(--accent2); font-style: normal; }
+  .scan-box p.desc { color: var(--muted); font-size: 14px; line-height: 1.5; }
+  .scan-row { display: flex; gap: 10px; flex-wrap: wrap; }
+  input, select, textarea {
+    background: var(--card2); border: 1px solid var(--border); color: var(--text);
+    border-radius: 10px; padding: 11px 14px; font-size: 14px; outline: none;
+    transition: border-color .15s;
+  }
+  input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+  input.city { flex: 1; min-width: 200px; }
+  button {
+    background: var(--accent); color: #fff; border: none; border-radius: 10px;
+    padding: 11px 20px; font-size: 14px; font-weight: 700; cursor: pointer;
+    transition: transform .1s, filter .15s; white-space: nowrap;
+  }
+  button:hover { filter: brightness(1.12); }
+  button:active { transform: scale(.97); }
+  button:disabled { opacity: .5; cursor: not-allowed; }
+  button.ghost { background: var(--card2); border: 1px solid var(--border); color: var(--text); font-weight: 600; }
+  button.small { padding: 7px 12px; font-size: 12.5px; border-radius: 8px; }
+  button.green { background: var(--green); color: #04231a; }
+  button.amber { background: var(--amber); color: #2b1a00; }
+  button.red { background: transparent; border: 1px solid var(--red); color: var(--red); }
+  button.blue { background: var(--blue); color: #052c3f; }
+
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 20px 0; }
+  .stat { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+  .stat .num { font-size: 26px; font-weight: 800; }
+  .stat .lbl { color: var(--muted); font-size: 12.5px; margin-top: 4px; }
+  .stat.s1 .num { color: var(--accent2); } .stat.s2 .num { color: var(--blue); }
+  .stat.s3 .num { color: var(--green); } .stat.s4 .num { color: var(--amber); }
+
+  .toolbar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 16px; }
+  .toolbar .spacer { flex: 1; }
+  .filters { display: flex; gap: 6px; flex-wrap: wrap; }
+  .chip {
+    background: var(--card2); border: 1px solid var(--border); color: var(--muted);
+    border-radius: 999px; padding: 6px 14px; font-size: 12.5px; cursor: pointer; font-weight: 600;
+  }
+  .chip.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+  .leads { display: flex; flex-direction: column; gap: 12px; }
+  .lead {
+    background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+    padding: 16px 18px; display: grid;
+    grid-template-columns: 1fr auto; gap: 12px; align-items: start;
+    transition: border-color .15s;
+  }
+  .lead:hover { border-color: #3a3a44; }
+  .lead .top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .lead .name { font-weight: 700; font-size: 15.5px; }
+  .badge {
+    font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px;
+    background: var(--card2); border: 1px solid var(--border); color: var(--muted);
+    text-transform: capitalize;
+  }
+  .badge.score { border-color: transparent; }
+  .badge.hi { background: rgba(45,212,167,.15); color: var(--green); }
+  .badge.mid { background: rgba(245,165,36,.15); color: var(--amber); }
+  .badge.lo { background: rgba(243,18,96,.12); color: var(--red); }
+  .badge.st { background: rgba(124,92,255,.18); color: var(--accent2); border-color: transparent; }
+  .badge.st.contacte { background: rgba(56,189,248,.15); color: var(--blue); }
+  .badge.st.gagne { background: rgba(45,212,167,.18); color: var(--green); }
+  .badge.st.perdu { background: rgba(243,18,96,.14); color: var(--red); }
+  .meta { color: var(--muted); font-size: 13px; margin-top: 6px; line-height: 1.55; display: flex; gap: 14px; flex-wrap: wrap; }
+  .meta a { color: var(--blue); text-decoration: none; }
+  .meta a:hover { text-decoration: underline; }
+  .actions { display: flex; gap: 7px; flex-wrap: wrap; justify-content: flex-end; max-width: 340px; }
+  .pitch-box {
+    grid-column: 1 / -1; background: var(--card2); border: 1px solid var(--border);
+    border-radius: 10px; padding: 14px; font-size: 13.5px; line-height: 1.6;
+    white-space: pre-wrap; color: #d8d8de; display: none;
+  }
+  .pitch-box.show { display: block; }
+  .pitch-tools { display: flex; gap: 8px; margin-top: 10px; }
+  .notes-row { grid-column: 1 / -1; display: none; gap: 8px; }
+  .notes-row.show { display: flex; }
+  .notes-row input { flex: 1; }
+
+  .empty { text-align: center; color: var(--muted); padding: 50px 20px; }
+  .empty .big { font-size: 40px; margin-bottom: 12px; }
+  #toast {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(80px);
+    background: #1f1f26; border: 1px solid var(--border); color: var(--text);
+    padding: 13px 22px; border-radius: 12px; font-size: 14px; font-weight: 600;
+    opacity: 0; transition: all .3s; z-index: 100; max-width: 90vw; text-align: center;
+    box-shadow: 0 8px 30px rgba(0,0,0,.5);
+  }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  #toast.err { border-color: var(--red); color: #ff7a9c; }
+  .spinner {
+    display: inline-block; width: 15px; height: 15px; border: 2.5px solid rgba(255,255,255,.3);
+    border-top-color: #fff; border-radius: 50%; animation: spin .7s linear infinite; vertical-align: -3px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  footer { text-align: center; color: var(--muted); font-size: 12.5px; margin-top: 40px; line-height: 1.7; }
+  footer a { color: var(--accent2); text-decoration: none; }
+  @media (max-width: 700px) {
+    .lead { grid-template-columns: 1fr; }
+    .actions { justify-content: flex-start; max-width: none; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo"><span class="dot"></span> BrelhenBot0 <span class="sub">· veille de clients sans site web</span></div>
+  <div class="spacer" style="flex:1"></div>
+  <a href="https://pharel-portfolio.netlify.app" target="_blank" style="color:var(--muted);font-size:13px;text-decoration:none">🌐 Mon portfolio</a>
+</header>
+
+<div class="container">
+
+  <div class="scan-box">
+    <h1>Trouve des clients qui <em>n'ont pas encore de site internet</em> 🎯</h1>
+    <p class="desc">Le bot scanne OpenStreetMap autour d'une ville, repère les commerces, hôtels, restaurants et cabinets <strong>sans site web</strong> mais avec un téléphone / WhatsApp / email, puis les classe par score de potentiel. Vous n'avez plus qu'à les contacter avec un message prêt à l'emploi.</p>
+    <div class="scan-row">
+      <input class="city" id="city" placeholder="Ville (ex: Lomé, Togo)" value="Lomé, Togo">
+      <select id="radius">
+        <option value="3000">Rayon : 3 km</option>
+        <option value="5000">Rayon : 5 km</option>
+        <option value="8000" selected>Rayon : 8 km</option>
+        <option value="15000">Rayon : 15 km</option>
+        <option value="30000">Rayon : 30 km</option>
+      </select>
+      <button id="scanBtn" onclick="runScan()">🚀 Lancer le scan</button>
+    </div>
+  </div>
+
+  <div class="stats" id="stats" style="display:none">
+    <div class="stat s1"><div class="num" id="st-total">0</div><div class="lbl">Prospects trouvés</div></div>
+    <div class="stat s2"><div class="num" id="st-new">0</div><div class="lbl">À contacter</div></div>
+    <div class="stat s3"><div class="num" id="st-won">0</div><div class="lbl">Clients gagnés</div></div>
+    <div class="stat s4"><div class="num" id="st-hot">0</div><div class="lbl">Score ≥ 75 (chauds)</div></div>
+  </div>
+
+  <div class="toolbar">
+    <div class="filters" id="filters">
+      <div class="chip active" data-f="all">Tous</div>
+      <div class="chip" data-f="nouveau">Nouveaux</div>
+      <div class="chip" data-f="contacte">Contactés</div>
+      <div class="chip" data-f="gagne">Gagnés</div>
+      <div class="chip" data-f="perdu">Perdus</div>
+      <div class="chip" data-f="hot">🔥 Chauds (≥75)</div>
+    </div>
+    <div class="spacer"></div>
+    <input id="search" placeholder="🔍 Rechercher…" style="width:190px" oninput="render()">
+    <button class="ghost small" onclick="exportCsv()">📥 Export CSV</button>
+    <button class="ghost small" onclick="loadLeads()">↻ Actualiser</button>
+  </div>
+
+  <div class="leads" id="leads">
+    <div class="empty"><div class="big">🛰️</div>Cliquez sur <strong>Lancer le scan</strong> pour trouver des prospects autour de votre ville.</div>
+  </div>
+
+  <footer>
+    Données : © <a href="https://www.openstreetmap.org/copyright" target="_blank">Contributeurs OpenStreetMap</a> (ODbL) · Stockage : Supabase<br>
+    BrelhenBot0 — construit pour Pharel · <a href="https://pharel-portfolio.netlify.app" target="_blank">pharel-portfolio.netlify.app</a>
+  </footer>
+</div>
+
+<div id="toast"></div>
+
+<script>
+let ALL_LEADS = [];
+let CUR_FILTER = 'all';
+
+function toast(msg, isErr = false) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = isErr ? 'show err' : 'show';
+  clearTimeout(t._h);
+  t._h = setTimeout(() => t.className = '', 4200);
+}
+
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const CAT_FR = {hotel:'hôtel',guest_house:'maison d’hôtes',restaurant:'restaurant',cafe:'café',bar:'bar',supermarket:'supermarché',boutique:'boutique',shop:'commerce',pharmacy:'pharmacie',clinic:'clinique',hairdresser:'coiffure',beauty:'beauté',spa:'spa',office:'entreprise',company:'entreprise',insurance:'assurance',craft:'atelier',fast_food:'restauration rapide',pub:'bar',doctors:'cabinet médical',hospital:'hôpital',veterinary:'vétérinaire',fitness_centre:'salle de sport',sports_centre:'club sportif',massage:'massage',alcohol:'vins-liquores',bus_station:'agence de voyage'};
+
+function waLink(lead) {
+  const raw = (lead.whatsapp || lead.phone || '').replace(/[^\d+]/g, '');
+  let digits = raw.replace(/\+/g, '');
+  if (!digits) return null;
+  if (digits.startsWith('228')) { /* ok */ }
+  else if (digits.length <= 8) digits = '228' + digits;
+  else if (!digits.startsWith('00')) digits = digits; // format international déjà complet
+  return `https://wa.me/${digits}`;
+}
+
+function scoreBadge(s) {
+  const cls = s >= 75 ? 'hi' : s >= 55 ? 'mid' : 'lo';
+  return `<span class="badge score ${cls}">⭐ ${s}</span>`;
+}
+
+function render() {
+  const q = document.getElementById('search').value.toLowerCase().trim();
+  let list = ALL_LEADS.filter(l => {
+    if (CUR_FILTER === 'hot') return l.score >= 75;
+    if (CUR_FILTER !== 'all' && l.status !== CUR_FILTER) return false;
+    if (q && !(`${l.name} ${l.category} ${l.city} ${l.address||''}`.toLowerCase().includes(q))) return false;
+    return true;
+  });
+  const box = document.getElementById('leads');
+  if (!list.length) {
+    box.innerHTML = `<div class="empty"><div class="big">🔍</div>Aucun prospect pour ce filtre.</div>`;
+    return;
+  }
+  box.innerHTML = list.map(l => {
+    const cat = CAT_FR[l.category] || l.category;
+    const tel = (l.phone || '').replace(/[^\d+]/g, '');
+    const wa = waLink(l);
+    const maps = `https://www.openstreetmap.org/${l.osm_type}/${l.osm_id}`;
+    return `
+    <div class="lead" id="lead-${esc(l.id)}">
+      <div>
+        <div class="top">
+          <span class="name">${esc(l.name)}</span>
+          <span class="badge">${esc(cat)}</span>
+          ${scoreBadge(l.score)}
+          <span class="badge st ${esc(l.status)}">${{nouveau:'🆕 nouveau',contacte:'📬 contacté',gagne:'✅ gagné',perdu:'❌ perdu'}[l.status] || esc(l.status)}</span>
+        </div>
+        <div class="meta">
+          ${l.address ? `<span>📍 ${esc(l.address)}</span>` : ''}
+          <span>🏙️ ${esc(l.city)}</span>
+          ${tel ? `<a href="tel:${esc(tel)}">📞 ${esc(l.phone)}</a>` : ''}
+          ${wa ? `<a href="${esc(wa)}" target="_blank" rel="noopener">💬 WhatsApp</a>` : ''}
+          ${l.email ? `<a href="mailto:${esc(l.email)}">✉️ ${esc(l.email)}</a>` : ''}
+          <a href="${maps}" target="_blank" rel="noopener">🗺️ Fiche OSM</a>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="small blue" onclick="genPitch('${esc(l.id)}')">✨ Message pro</button>
+        ${l.status === 'nouveau' ? `<button class="small green" onclick="setStatus('${esc(l.id)}','contacte')">Marquer contacté</button>` : ''}
+        ${l.status === 'contacte' ? `<button class="small green" onclick="setStatus('${esc(l.id)}','gagne')">🎉 Gagné</button><button class="small red" onclick="setStatus('${esc(l.id)}','perdu')">Perdu</button>` : ''}
+        ${l.status === 'gagne' || l.status === 'perdu' ? `<button class="small ghost" onclick="setStatus('${esc(l.id)}','nouveau')">Réinitialiser</button>` : ''}
+        <button class="small ghost" onclick="toggleNotes('${esc(l.id)}')">📝 Notes</button>
+      </div>
+      <div class="pitch-box" id="pitch-${esc(l.id)}"></div>
+      <div class="notes-row" id="notes-${esc(l.id)}">
+        <input placeholder="Notes (ex: a répondu, rappeler lundi…)" value="${esc(l.notes||'')}" onchange="saveNotes('${esc(l.id)}', this.value)">
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function updateStats() {
+  document.getElementById('stats').style.display = '';
+  const t = ALL_LEADS.length;
+  document.getElementById('st-total').textContent = t;
+  document.getElementById('st-new').textContent = ALL_LEADS.filter(l => l.status === 'nouveau').length;
+  document.getElementById('st-won').textContent = ALL_LEADS.filter(l => l.status === 'gagne').length;
+  document.getElementById('st-hot').textContent = ALL_LEADS.filter(l => l.score >= 75).length;
+}
+
+async function api(path, opts) {
+  const r = await fetch(path, opts);
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(data.error || `Erreur ${r.status}`);
+  return data;
+}
+
+async function runScan() {
+  const btn = document.getElementById('scanBtn');
+  const city = document.getElementById('city').value.trim();
+  const radius = document.getElementById('radius').value;
+  if (!city) return toast('Indiquez une ville', true);
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span> Scan en cours… (30-60s)';
+  try {
+    const res = await api('/api/scan', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ city, radius })
+    });
+    ALL_LEADS = res.leads || [];
+    updateStats(); render();
+    toast(`✅ ${res.found} prospects sans site trouvés · ${res.added} nouveaux · ${res.scanned} lieux scannés`);
+  } catch (e) {
+    toast('❌ ' + e.message, true);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '🚀 Lancer le scan';
+  }
+}
+
+async function loadLeads() {
+  try {
+    const res = await api('/api/leads');
+    ALL_LEADS = res.leads || [];
+    updateStats(); render();
+    if (ALL_LEADS.length) toast(`↻ ${ALL_LEADS.length} prospects chargés`);
+  } catch (e) { toast('❌ ' + e.message, true); }
+}
+
+async function setStatus(id, status) {
+  try {
+    const res = await api('/api/leads', {
+      method: 'PATCH',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ id, status })
+    });
+    const i = ALL_LEADS.findIndex(l => l.id === id);
+    if (i >= 0 && res.lead) ALL_LEADS[i] = res.lead;
+    updateStats(); render();
+    toast({nouveau:'🆕 remis à nouveau',contacte:'📬 marqué contacté',gagne:'🎉 client gagné !',perdu:'❌ marqué perdu'}[status]);
+  } catch (e) { toast('❌ ' + e.message, true); }
+}
+
+async function saveNotes(id, notes) {
+  try {
+    await api('/api/leads', {
+      method: 'PATCH',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ id, notes })
+    });
+    toast('📝 Notes enregistrées');
+  } catch (e) { toast('❌ ' + e.message, true); }
+}
+
+function toggleNotes(id) {
+  document.getElementById('notes-' + id)?.classList.toggle('show');
+}
+
+async function genPitch(id) {
+  const box = document.getElementById('pitch-' + id);
+  const lead = ALL_LEADS.find(l => l.id === id);
+  box.classList.add('show');
+  box.textContent = '⏳ Rédaction du message…';
+  try {
+    const res = await api('/api/pitch', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ lead })
+    });
+    box.innerHTML = '';
+    box.textContent = res.text;
+    const tools = document.createElement('div');
+    tools.className = 'pitch-tools';
+    const copy = document.createElement('button');
+    copy.className = 'small blue'; copy.textContent = '📋 Copier';
+    copy.onclick = async () => {
+      await navigator.clipboard.writeText(res.text);
+      copy.textContent = '✅ Copié !';
+      setTimeout(() => copy.textContent = '📋 Copier', 1600);
+    };
+    tools.appendChild(copy);
+    const wa = waLink(lead);
+    if (wa) {
+      const b = document.createElement('a');
+      b.href = `${wa}?text=${encodeURIComponent(res.text)}`;
+      b.target = '_blank'; b.rel = 'noopener';
+      b.style.cssText = 'background:var(--green);color:#04231a;padding:7px 12px;border-radius:8px;font-size:12.5px;font-weight:700;text-decoration:none';
+      b.textContent = '💬 Envoyer sur WhatsApp';
+      tools.appendChild(b);
+    }
+    box.appendChild(tools);
+  } catch (e) {
+    box.textContent = '❌ ' + e.message;
+  }
+}
+
+function exportCsv() {
+  if (!ALL_LEADS.length) return toast('Aucun prospect à exporter', true);
+  const rows = [['nom','categorie','ville','adresse','telephone','whatsapp','email','score','statut','notes','osm']];
+  ALL_LEADS.forEach(l => rows.push([
+    l.name, l.category, l.city, l.address||'', l.phone||'', l.whatsapp||'', l.email||'',
+    l.score, l.status, l.notes||'', `https://www.openstreetmap.org/${l.osm_type}/${l.osm_id}`
+  ]));
+  const csv = rows.map(r => r.map(c => `"${String(c).replace(/"/g,'""')}"`).join(';')).join('\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['\ufeff' + csv], {type:'text/csv;charset=utf-8'}));
+  a.download = 'prospects.csv';
+  a.click();
+  toast('📥 Export CSV téléchargé');
+}
+
+document.getElementById('filters').addEventListener('click', e => {
+  const chip = e.target.closest('.chip');
+  if (!chip) return;
+  document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+  chip.classList.add('active');
+  CUR_FILTER = chip.dataset.f;
+  render();
+});
+
+loadLeads();
+</script>
+</body>
+</html>
