@@ -4,7 +4,8 @@
   "description": "BrelhenBot0 — veille de clients sans site web (OpenStreetMap → Supabase)",
   "main": "server.js",
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "test": "node --test"
   },
   "engines": {
     "node": ">=18"

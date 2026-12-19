@@ -141,6 +141,20 @@
     border-top-color: #18181b; border-radius: 50%; animation: spin .7s linear infinite; vertical-align: -3px;
   }
   @keyframes spin { to { transform: rotate(360deg); } }
+  .auth-overlay {
+    position: fixed; inset: 0; z-index: 200; display: grid; place-items: center;
+    padding: 20px; background: rgba(0,0,0,.82); backdrop-filter: blur(8px);
+  }
+  .auth-overlay[hidden] { display: none; }
+  .auth-card {
+    width: min(100%, 420px); padding: 24px; border: 1px solid var(--border);
+    border-radius: 12px; background: var(--card); box-shadow: 0 20px 60px rgba(0,0,0,.5);
+  }
+  .auth-card h2 { margin-bottom: 8px; font-size: 20px; }
+  .auth-card p { margin-bottom: 16px; color: var(--muted); font-size: 14px; line-height: 1.5; }
+  .auth-card form { display: flex; flex-direction: column; gap: 10px; }
+  .auth-card input { width: 100%; }
+  #authError { min-height: 1.2em; color: #fca5a5; font-size: 13px; }
   footer { text-align: center; color: var(--muted); font-size: 12.5px; margin-top: 40px; line-height: 1.7; }
   footer a { color: #a1a1aa; text-decoration: none; }
   footer a:hover { color: var(--text); }
@@ -213,8 +227,22 @@
 
 <div id="toast"></div>
 
+<div class="auth-overlay" id="authOverlay" hidden>
+  <div class="auth-card">
+    <h2>Connexion requise</h2>
+    <p>Entrez le mot de passe d’accès configuré pour cette application.</p>
+    <form id="authForm">
+      <input id="authPassword" type="password" autocomplete="current-password" required aria-label="Mot de passe d’accès">
+      <div id="authError" role="alert"></div>
+      <button type="submit" id="authSubmit">Se connecter</button>
+    </form>
+  </div>
+</div>
+
+<script src="/csv.js"></script>
 <script>
 let ALL_LEADS = [];
+let APP_PASSWORD = '';
 let CUR_FILTER = 'all';
 
 function toast(msg, isErr = false) {
@@ -339,12 +367,57 @@ function updateStats() {
   document.getElementById('st-hot').textContent = ALL_LEADS.filter(l => l.score >= 75).length;
 }
 
-async function api(path, opts) {
-  const r = await fetch(path, opts);
+function showAuth(message = '') {
+  const overlay = document.getElementById('authOverlay');
+  overlay.hidden = false;
+  document.getElementById('authError').textContent = message;
+  document.getElementById('authPassword').focus();
+}
+
+async function api(path, opts = {}) {
+  const headers = new Headers(opts.headers || {});
+  if (APP_PASSWORD) headers.set('Authorization', `Bearer ${APP_PASSWORD}`);
+  const r = await fetch(path, { ...opts, headers });
   const data = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(data.error || `Erreur ${r.status}`);
+  if (r.status === 401) {
+    APP_PASSWORD = '';
+    showAuth(data.error || 'Authentification requise');
+  }
+  if (!r.ok) {
+    const error = new Error(data.error || `Erreur ${r.status}`);
+    error.status = r.status;
+    throw error;
+  }
   return data;
 }
+
+document.getElementById('authForm').addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const passwordInput = document.getElementById('authPassword');
+  const submit = document.getElementById('authSubmit');
+  const errorBox = document.getElementById('authError');
+  APP_PASSWORD = passwordInput.value;
+  submit.disabled = true;
+  errorBox.textContent = '';
+  try {
+    const res = await api('/api/leads');
+    ALL_LEADS = res.leads || [];
+    updateStats();
+    render();
+    document.getElementById('authOverlay').hidden = true;
+    passwordInput.value = '';
+    toast(`${ALL_LEADS.length} prospects chargés`);
+  } catch (error) {
+    APP_PASSWORD = '';
+    errorBox.textContent = error.status === 503
+      ? 'Accès non configuré sur le serveur. Contactez la personne qui gère le déploiement.'
+      : 'Mot de passe incorrect. Réessayez.';
+    passwordInput.value = '';
+    passwordInput.focus();
+  } finally {
+    submit.disabled = false;
+  }
+});
 
 async function runScan() {
   const btn = document.getElementById('scanBtn');
@@ -352,7 +425,7 @@ async function runScan() {
   const radius = document.getElementById('radius').value;
   if (!city) return toast('Indiquez une ville', true);
   btn.disabled = true;
-  btn.innerHTML = '<span class="spinner"></span> Scan en cours… (30-60s)';
+  btn.innerHTML = '<span class="spinner"></span> Scan en cours… (jusqu’à 55 s)';
   try {
     const res = await api('/api/scan', {
       method: 'POST',
@@ -376,7 +449,7 @@ async function loadLeads() {
     ALL_LEADS = res.leads || [];
     updateStats(); render();
     if (ALL_LEADS.length) toast(`${ALL_LEADS.length} prospects chargés`);
-  } catch (e) { toast(e.message, true); }
+  } catch (e) { if (e.status !== 401) toast(e.message, true); }
 }
 
 async function setStatus(id, status) {
@@ -453,7 +526,7 @@ function exportCsv() {
     l.name, l.category, l.city, l.address||'', l.phone||'', l.whatsapp||'', l.email||'',
     l.score, l.status, l.notes||'', `https://www.openstreetmap.org/${l.osm_type}/${l.osm_id}`
   ]));
-  const csv = rows.map(r => r.map(c => `"${String(c).replace(/"/g,'""')}"`).join(';')).join('\n');
+  const csv = rows.map(r => r.map(csvCell).join(';')).join('\n');
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob(['\ufeff' + csv], {type:'text/csv;charset=utf-8'}));
   a.download = 'prospects.csv';

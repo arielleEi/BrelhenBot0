@@ -3,6 +3,7 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const { scan, listLeads, updateLead, generatePitch } = require('./lib/bot');
+const { authenticate } = require('./lib/auth');
 
 const PORT = process.env.PORT || 3000;
 const PUB = path.join(__dirname, 'public');
@@ -24,6 +25,10 @@ function readBody(req) {
 
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, `http://${req.headers.host}`);
+  if (url.pathname.startsWith('/api/')) {
+    const auth = authenticate(req);
+    if (!auth.ok) return json(res, auth.status, { error: auth.error });
+  }
   try {
     if (url.pathname === '/api/scan' && req.method === 'POST') {
       const { city, radius } = await readBody(req);
@@ -57,7 +62,7 @@ const server = http.createServer(async (req, res) => {
     });
   } catch (e) {
     console.error(e);
-    json(res, 500, { error: e.message || 'Erreur serveur' });
+    json(res, e.statusCode || 500, { error: e.message || 'Erreur serveur' });
   }
 });
 

@@ -1,7 +1,13 @@
 // Vercel Serverless Function — POST /api/scan
 const { scan } = require('../lib/bot');
+const { authenticate } = require('../lib/auth');
 
 module.exports = async (req, res) => {
+  const auth = authenticate(req);
+  if (!auth.ok) {
+    res.status(auth.status).json({ error: auth.error });
+    return;
+  }
   if (req.method !== 'POST') {
     res.status(405).json({ error: 'Méthode non supportée' });
     return;
@@ -12,7 +18,7 @@ module.exports = async (req, res) => {
     res.status(200).json(result);
   } catch (e) {
     console.error('scan error:', e);
-    res.status(500).json({ error: e.message || 'Erreur de scan' });
+    res.status(e.statusCode || 500).json({ error: e.message || 'Erreur de scan' });
   }
 };
 
