@@ -7,8 +7,8 @@
 <style>
   :root {
     --bg: #0a0a0b; --card: #131316; --card2: #1a1a1f; --border: #26262c;
-    --text: #f2f2f3; --muted: #9a9aa3; --accent: #7c5cff; --accent2: #a78bfa;
-    --green: #2dd4a7; --amber: #f5a524; --red: #f31260; --blue: #38bdf8;
+    --text: #f2f2f3; --muted: #9a9aa3; --accent: #3f3f46; --accent2: #a1a1aa;
+    --btn: #e4e4e7; --btn-text: #18181b;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
@@ -18,121 +18,137 @@
   }
   header {
     position: sticky; top: 0; z-index: 50;
-    background: rgba(10,10,11,.85); backdrop-filter: blur(12px);
+    background: rgba(10,10,11,.92); backdrop-filter: blur(12px);
     border-bottom: 1px solid var(--border); padding: 14px 20px;
     display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
   }
-  .logo { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 18px; }
-  .logo .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--green); box-shadow: 0 0 12px var(--green); }
+  .logo { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 18px; letter-spacing: -0.02em; }
+  .logo .dot { width: 8px; height: 8px; border-radius: 50%; background: #a1a1aa; }
   .logo span.sub { font-weight: 400; color: var(--muted); font-size: 13px; }
   .container { max-width: 1100px; margin: 0 auto; padding: 24px 20px; }
 
   .scan-box {
-    background: linear-gradient(135deg, #16161b 0%, #131318 100%);
-    border: 1px solid var(--border); border-radius: 16px; padding: 22px;
+    background: var(--card);
+    border: 1px solid var(--border); border-radius: 12px; padding: 24px;
     display: flex; flex-direction: column; gap: 14px;
   }
-  .scan-box h1 { font-size: 22px; font-weight: 800; }
-  .scan-box h1 em { color: var(--accent2); font-style: normal; }
-  .scan-box p.desc { color: var(--muted); font-size: 14px; line-height: 1.5; }
+  .scan-box h1 { font-size: 22px; font-weight: 700; letter-spacing: -0.03em; }
+  .scan-box h1 em { color: var(--muted); font-style: normal; font-weight: 600; }
+  .scan-box p.desc { color: var(--muted); font-size: 14px; line-height: 1.55; }
   .scan-row { display: flex; gap: 10px; flex-wrap: wrap; }
   input, select, textarea {
     background: var(--card2); border: 1px solid var(--border); color: var(--text);
-    border-radius: 10px; padding: 11px 14px; font-size: 14px; outline: none;
+    border-radius: 8px; padding: 11px 14px; font-size: 14px; outline: none;
     transition: border-color .15s;
   }
-  input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+  input:focus, select:focus, textarea:focus { border-color: #71717a; }
   input.city { flex: 1; min-width: 200px; }
   button {
-    background: var(--accent); color: #fff; border: none; border-radius: 10px;
-    padding: 11px 20px; font-size: 14px; font-weight: 700; cursor: pointer;
-    transition: transform .1s, filter .15s; white-space: nowrap;
+    background: var(--btn); color: var(--btn-text); border: none; border-radius: 8px;
+    padding: 11px 20px; font-size: 14px; font-weight: 600; cursor: pointer;
+    transition: background .15s, transform .1s; white-space: nowrap;
   }
-  button:hover { filter: brightness(1.12); }
-  button:active { transform: scale(.97); }
-  button:disabled { opacity: .5; cursor: not-allowed; }
+  button:hover { background: #fff; }
+  button:active { transform: scale(.98); }
+  button:disabled { opacity: .45; cursor: not-allowed; }
   button.ghost { background: var(--card2); border: 1px solid var(--border); color: var(--text); font-weight: 600; }
-  button.small { padding: 7px 12px; font-size: 12.5px; border-radius: 8px; }
-  button.green { background: var(--green); color: #04231a; }
-  button.amber { background: var(--amber); color: #2b1a00; }
-  button.red { background: transparent; border: 1px solid var(--red); color: var(--red); }
-  button.blue { background: var(--blue); color: #052c3f; }
+  button.ghost:hover { background: #222228; }
+  button.small { padding: 7px 12px; font-size: 12.5px; border-radius: 7px; }
+  button.green { background: var(--btn); color: var(--btn-text); }
+  button.amber { background: #d4d4d8; color: #18181b; }
+  button.red { background: transparent; border: 1px solid #3f3f46; color: var(--muted); }
+  button.red:hover { border-color: #71717a; color: var(--text); }
+  button.blue { background: var(--card2); border: 1px solid var(--border); color: var(--text); font-weight: 600; }
+  button.blue:hover { background: #222228; }
 
   .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 20px 0; }
-  .stat { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
-  .stat .num { font-size: 26px; font-weight: 800; }
+  .stat { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
+  .stat .num { font-size: 26px; font-weight: 700; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
   .stat .lbl { color: var(--muted); font-size: 12.5px; margin-top: 4px; }
-  .stat.s1 .num { color: var(--accent2); } .stat.s2 .num { color: var(--blue); }
-  .stat.s3 .num { color: var(--green); } .stat.s4 .num { color: var(--amber); }
 
   .toolbar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 16px; }
   .toolbar .spacer { flex: 1; }
   .filters { display: flex; gap: 6px; flex-wrap: wrap; }
   .chip {
-    background: var(--card2); border: 1px solid var(--border); color: var(--muted);
+    background: var(--card); border: 1px solid var(--border); color: var(--muted);
     border-radius: 999px; padding: 6px 14px; font-size: 12.5px; cursor: pointer; font-weight: 600;
+    transition: all .15s;
   }
-  .chip.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .chip:hover { color: var(--text); border-color: #52525b; }
+  .chip.active { background: var(--btn); border-color: var(--btn); color: var(--btn-text); }
 
   .leads { display: flex; flex-direction: column; gap: 12px; }
   .lead {
-    background: var(--card); border: 1px solid var(--border); border-radius: 14px;
-    padding: 16px 18px; display: grid;
-    grid-template-columns: 1fr auto; gap: 12px; align-items: start;
+    background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+    padding: 14px 16px; display: grid;
+    grid-template-columns: 72px 1fr auto; gap: 14px; align-items: start;
     transition: border-color .15s;
   }
-  .lead:hover { border-color: #3a3a44; }
-  .lead .top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-  .lead .name { font-weight: 700; font-size: 15.5px; }
-  .badge {
-    font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px;
-    background: var(--card2); border: 1px solid var(--border); color: var(--muted);
-    text-transform: capitalize;
+  .lead:hover { border-color: #3f3f46; }
+  .thumb {
+    width: 72px; height: 72px; border-radius: 8px; overflow: hidden;
+    background: var(--card2); border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; color: #52525b; font-weight: 700; font-size: 22px;
+    text-transform: uppercase; letter-spacing: -0.03em;
   }
-  .badge.score { border-color: transparent; }
-  .badge.hi { background: rgba(45,212,167,.15); color: var(--green); }
-  .badge.mid { background: rgba(245,165,36,.15); color: var(--amber); }
-  .badge.lo { background: rgba(243,18,96,.12); color: var(--red); }
-  .badge.st { background: rgba(124,92,255,.18); color: var(--accent2); border-color: transparent; }
-  .badge.st.contacte { background: rgba(56,189,248,.15); color: var(--blue); }
-  .badge.st.gagne { background: rgba(45,212,167,.18); color: var(--green); }
-  .badge.st.perdu { background: rgba(243,18,96,.14); color: var(--red); }
+  .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; filter: grayscale(30%); }
+  .lead .body { min-width: 0; }
+  .lead .top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .lead .name { font-weight: 700; font-size: 15.5px; letter-spacing: -0.01em; }
+  .badge {
+    font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 999px;
+    background: var(--card2); border: 1px solid var(--border); color: var(--muted);
+    text-transform: capitalize; letter-spacing: 0.02em;
+  }
+  .badge.score { border-color: transparent; background: #27272a; color: var(--text); font-variant-numeric: tabular-nums; }
+  .badge.hi { background: #e4e4e7; color: #18181b; border-color: transparent; }
+  .badge.mid { background: var(--card2); color: #d4d4d8; border-color: var(--border); }
+  .badge.lo { background: var(--card); color: var(--muted); border-color: var(--border); }
+  .badge.st { background: var(--card2); color: var(--text); border-color: var(--border); }
+  .badge.st.contacte { background: #27272a; color: #e4e4e7; border-color: transparent; }
+  .badge.st.gagne { background: var(--btn); color: var(--btn-text); border-color: transparent; }
+  .badge.st.perdu { background: var(--card); color: var(--muted); border-color: var(--border); }
+  .badge.st.nowa { background: transparent; color: var(--muted); border: 1px dashed #3f3f46; }
   .meta { color: var(--muted); font-size: 13px; margin-top: 6px; line-height: 1.55; display: flex; gap: 14px; flex-wrap: wrap; }
-  .meta a { color: var(--blue); text-decoration: none; }
-  .meta a:hover { text-decoration: underline; }
-  .actions { display: flex; gap: 7px; flex-wrap: wrap; justify-content: flex-end; max-width: 340px; }
+  .meta a { color: #a1a1aa; text-decoration: none; }
+  .meta a:hover { color: var(--text); text-decoration: underline; }
+  .actions { display: flex; gap: 7px; flex-wrap: wrap; justify-content: flex-end; max-width: 300px; }
   .pitch-box {
-    grid-column: 1 / -1; background: var(--card2); border: 1px solid var(--border);
-    border-radius: 10px; padding: 14px; font-size: 13.5px; line-height: 1.6;
-    white-space: pre-wrap; color: #d8d8de; display: none;
+    grid-column: 2 / -1; background: var(--card2); border: 1px solid var(--border);
+    border-radius: 8px; padding: 14px; font-size: 13.5px; line-height: 1.65;
+    white-space: pre-wrap; color: var(--text); display: none;
   }
   .pitch-box.show { display: block; }
-  .pitch-tools { display: flex; gap: 8px; margin-top: 10px; }
-  .notes-row { grid-column: 1 / -1; display: none; gap: 8px; }
+  .pitch-tools { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .notes-row { grid-column: 2 / -1; display: none; gap: 8px; }
   .notes-row.show { display: flex; }
   .notes-row input { flex: 1; }
 
   .empty { text-align: center; color: var(--muted); padding: 50px 20px; }
-  .empty .big { font-size: 40px; margin-bottom: 12px; }
+  .empty .big { font-size: 40px; margin-bottom: 12px; color: #3f3f46; }
   #toast {
     position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(80px);
-    background: #1f1f26; border: 1px solid var(--border); color: var(--text);
-    padding: 13px 22px; border-radius: 12px; font-size: 14px; font-weight: 600;
+    background: var(--btn); color: var(--btn-text);
+    padding: 13px 22px; border-radius: 10px; font-size: 14px; font-weight: 600;
     opacity: 0; transition: all .3s; z-index: 100; max-width: 90vw; text-align: center;
     box-shadow: 0 8px 30px rgba(0,0,0,.5);
   }
   #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-  #toast.err { border-color: var(--red); color: #ff7a9c; }
+  #toast.err { background: var(--card); border: 1px solid #3f3f46; color: var(--text); }
   .spinner {
-    display: inline-block; width: 15px; height: 15px; border: 2.5px solid rgba(255,255,255,.3);
-    border-top-color: #fff; border-radius: 50%; animation: spin .7s linear infinite; vertical-align: -3px;
+    display: inline-block; width: 15px; height: 15px; border: 2.5px solid rgba(0,0,0,.2);
+    border-top-color: #18181b; border-radius: 50%; animation: spin .7s linear infinite; vertical-align: -3px;
   }
   @keyframes spin { to { transform: rotate(360deg); } }
   footer { text-align: center; color: var(--muted); font-size: 12.5px; margin-top: 40px; line-height: 1.7; }
-  footer a { color: var(--accent2); text-decoration: none; }
+  footer a { color: #a1a1aa; text-decoration: none; }
+  footer a:hover { color: var(--text); }
   @media (max-width: 700px) {
-    .lead { grid-template-columns: 1fr; }
-    .actions { justify-content: flex-start; max-width: none; }
+    .lead { grid-template-columns: 56px 1fr; }
+    .thumb { width: 56px; height: 56px; font-size: 18px; }
+    .actions { justify-content: flex-start; max-width: none; grid-column: 1 / -1; }
+    .pitch-box, .notes-row { grid-column: 1 / -1; }
   }
 </style>
 </head>
@@ -140,15 +156,15 @@
 
 <header>
   <div class="logo"><span class="dot"></span> BrelhenBot0 <span class="sub">· veille de clients sans site web</span></div>
-  <div class="spacer" style="flex:1"></div>
-  <a href="https://pharel-portfolio.netlify.app" target="_blank" style="color:var(--muted);font-size:13px;text-decoration:none">🌐 Mon portfolio</a>
+  <div style="flex:1"></div>
+  <a href="https://pharel-portfolio.netlify.app" target="_blank" style="color:var(--muted);font-size:13px;text-decoration:none">Mon portfolio</a>
 </header>
 
 <div class="container">
 
   <div class="scan-box">
-    <h1>Trouve des clients qui <em>n'ont pas encore de site internet</em> 🎯</h1>
-    <p class="desc">Le bot scanne OpenStreetMap autour d'une ville, repère les commerces, hôtels, restaurants et cabinets <strong>sans site web</strong> mais avec un téléphone / WhatsApp / email, puis les classe par score de potentiel. Vous n'avez plus qu'à les contacter avec un message prêt à l'emploi.</p>
+    <h1>Trouve des clients qui <em>n'ont pas encore de site internet</em></h1>
+    <p class="desc">Le bot scanne OpenStreetMap autour d'une ville, repère les commerces, hôtels, restaurants et cabinets <strong>sans site web</strong> mais avec un téléphone / WhatsApp / email, puis les classe par score de potentiel.</p>
     <div class="scan-row">
       <input class="city" id="city" placeholder="Ville (ex: Lomé, Togo)" value="Lomé, Togo">
       <select id="radius">
@@ -158,7 +174,7 @@
         <option value="15000">Rayon : 15 km</option>
         <option value="30000">Rayon : 30 km</option>
       </select>
-      <button id="scanBtn" onclick="runScan()">🚀 Lancer le scan</button>
+      <button id="scanBtn" onclick="runScan()">Lancer le scan</button>
     </div>
   </div>
 
@@ -175,22 +191,23 @@
       <div class="chip" data-f="nouveau">Nouveaux</div>
       <div class="chip" data-f="contacte">Contactés</div>
       <div class="chip" data-f="gagne">Gagnés</div>
+      <div class="chip" data-f="nowa">Non dispo WA</div>
       <div class="chip" data-f="perdu">Perdus</div>
-      <div class="chip" data-f="hot">🔥 Chauds (≥75)</div>
+      <div class="chip" data-f="hot">Chauds (≥75)</div>
     </div>
     <div class="spacer"></div>
-    <input id="search" placeholder="🔍 Rechercher…" style="width:190px" oninput="render()">
-    <button class="ghost small" onclick="exportCsv()">📥 Export CSV</button>
-    <button class="ghost small" onclick="loadLeads()">↻ Actualiser</button>
+    <input id="search" placeholder="Rechercher…" style="width:190px" oninput="render()">
+    <button class="ghost small" onclick="exportCsv()">Export CSV</button>
+    <button class="ghost small" onclick="loadLeads()">Actualiser</button>
   </div>
 
   <div class="leads" id="leads">
-    <div class="empty"><div class="big">🛰️</div>Cliquez sur <strong>Lancer le scan</strong> pour trouver des prospects autour de votre ville.</div>
+    <div class="empty"><div class="big">◎</div>Cliquez sur <strong>Lancer le scan</strong> pour trouver des prospects autour de votre ville.</div>
   </div>
 
   <footer>
-    Données : © <a href="https://www.openstreetmap.org/copyright" target="_blank">Contributeurs OpenStreetMap</a> (ODbL) · Stockage : Supabase<br>
-    BrelhenBot0 — construit pour Pharel · <a href="https://pharel-portfolio.netlify.app" target="_blank">pharel-portfolio.netlify.app</a>
+    Données © <a href="https://www.openstreetmap.org/copyright" target="_blank">Contributeurs OpenStreetMap</a> (ODbL) · Stockage Supabase<br>
+    <strong>BrelhenBot0</strong> — construit pour Pharel · <a href="https://pharel-portfolio.netlify.app" target="_blank">pharel-portfolio.netlify.app</a>
   </footer>
 </div>
 
@@ -209,26 +226,60 @@ function toast(msg, isErr = false) {
 }
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
 const CAT_FR = {hotel:'hôtel',guest_house:'maison d’hôtes',restaurant:'restaurant',cafe:'café',bar:'bar',supermarket:'supermarché',boutique:'boutique',shop:'commerce',pharmacy:'pharmacie',clinic:'clinique',hairdresser:'coiffure',beauty:'beauté',spa:'spa',office:'entreprise',company:'entreprise',insurance:'assurance',craft:'atelier',fast_food:'restauration rapide',pub:'bar',doctors:'cabinet médical',hospital:'hôpital',veterinary:'vétérinaire',fitness_centre:'salle de sport',sports_centre:'club sportif',massage:'massage',alcohol:'vins-liquores',bus_station:'agence de voyage'};
 
+function normalizeTgPhone(raw) {
+  let d = String(raw || '').replace(/[^\d+]/g, '').replace(/\+/g, '');
+  if (!d) return null;
+  if (d.startsWith('00228')) d = d.slice(5);
+  else if (d.startsWith('228')) d = d.slice(3);
+  if (d.startsWith('0') && d.length >= 9) d = d.slice(1);
+  if (d.length === 8) d = '228' + d;
+  if (!d.startsWith('228') || d.length < 11) return null;
+  return d;
+}
+
+function isLikelyMobile(lead) {
+  const d = normalizeTgPhone(lead.whatsapp || lead.phone || '');
+  if (!d) return false;
+  const local = d.slice(3);
+  return /^9\d{7}$/.test(local) || /^7\d{7}$/.test(local);
+}
+
 function waLink(lead) {
-  const raw = (lead.whatsapp || lead.phone || '').replace(/[^\d+]/g, '');
-  let digits = raw.replace(/\+/g, '');
-  if (!digits) return null;
-  if (digits.startsWith('228')) { /* ok */ }
-  else if (digits.length <= 8) digits = '228' + digits;
-  else if (!digits.startsWith('00')) digits = digits; // format international déjà complet
-  return `https://wa.me/${digits}`;
+  return normalizeTgPhone(lead.whatsapp || lead.phone || '');
+}
+
+function photoOf(l) {
+  const tags = l.tags || {};
+  const img = l.image || tags.image || '';
+  if (img) return img;
+  const commons = tags['wikimedia_commons'] || '';
+  if (commons) {
+    const file = commons.replace(/^File:/i, '').trim();
+    if (file) return `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(file)}?width=200`;
+  }
+  return null;
+}
+
+function thumbHtml(l) {
+  const src = photoOf(l);
+  if (src) {
+    return `<div class="thumb"><img src="${esc(src)}" alt="${esc(l.name)}" loading="lazy" onerror="this.parentNode.innerHTML='${esc((l.name||'?')[0])}'"></div>`;
+  }
+  const initial = (l.name || '?').trim()[0] || '?';
+  return `<div class="thumb">${esc(initial)}</div>`;
 }
 
 function scoreBadge(s) {
   const cls = s >= 75 ? 'hi' : s >= 55 ? 'mid' : 'lo';
-  return `<span class="badge score ${cls}">⭐ ${s}</span>`;
+  return `<span class="badge score ${cls}">Score ${s}</span>`;
 }
 
 function render() {
   const q = document.getElementById('search').value.toLowerCase().trim();
-  let list = ALL_LEADS.filter(l => {
+  const list = ALL_LEADS.filter(l => {
     if (CUR_FILTER === 'hot') return l.score >= 75;
     if (CUR_FILTER !== 'all' && l.status !== CUR_FILTER) return false;
     if (q && !(`${l.name} ${l.category} ${l.city} ${l.address||''}`.toLowerCase().includes(q))) return false;
@@ -236,7 +287,7 @@ function render() {
   });
   const box = document.getElementById('leads');
   if (!list.length) {
-    box.innerHTML = `<div class="empty"><div class="big">🔍</div>Aucun prospect pour ce filtre.</div>`;
+    box.innerHTML = `<div class="empty"><div class="big">◎</div>Aucun prospect pour ce filtre.</div>`;
     return;
   }
   box.innerHTML = list.map(l => {
@@ -244,30 +295,33 @@ function render() {
     const tel = (l.phone || '').replace(/[^\d+]/g, '');
     const wa = waLink(l);
     const maps = `https://www.openstreetmap.org/${l.osm_type}/${l.osm_id}`;
+    const statusLabel = {nouveau:'nouveau',contacte:'contacté',gagne:'gagné',perdu:'perdu',nowa:'non dispo WA'}[l.status] || l.status;
     return `
     <div class="lead" id="lead-${esc(l.id)}">
-      <div>
+      ${thumbHtml(l)}
+      <div class="body">
         <div class="top">
           <span class="name">${esc(l.name)}</span>
           <span class="badge">${esc(cat)}</span>
           ${scoreBadge(l.score)}
-          <span class="badge st ${esc(l.status)}">${{nouveau:'🆕 nouveau',contacte:'📬 contacté',gagne:'✅ gagné',perdu:'❌ perdu'}[l.status] || esc(l.status)}</span>
+          <span class="badge st ${esc(l.status)}">${esc(statusLabel)}</span>
         </div>
         <div class="meta">
-          ${l.address ? `<span>📍 ${esc(l.address)}</span>` : ''}
-          <span>🏙️ ${esc(l.city)}</span>
-          ${tel ? `<a href="tel:${esc(tel)}">📞 ${esc(l.phone)}</a>` : ''}
-          ${wa ? `<a href="${esc(wa)}" target="_blank" rel="noopener">💬 WhatsApp</a>` : ''}
-          ${l.email ? `<a href="mailto:${esc(l.email)}">✉️ ${esc(l.email)}</a>` : ''}
-          <a href="${maps}" target="_blank" rel="noopener">🗺️ Fiche OSM</a>
+          ${l.address ? `<span>${esc(l.address)}</span>` : ''}
+          <span>${esc(l.city)}</span>
+          ${tel ? `<a href="tel:${esc(tel)}">${esc(l.phone)}</a>` : ''}
+          ${wa ? `<a href="https://wa.me/${esc(wa)}" target="_blank" rel="noopener">WhatsApp${isLikelyMobile(l) ? '' : ' (peut-être fixe)'}</a>` : ''}
+          ${l.email ? `<a href="mailto:${esc(l.email)}">${esc(l.email)}</a>` : ''}
+          <a href="${maps}" target="_blank" rel="noopener">Fiche OSM</a>
         </div>
       </div>
       <div class="actions">
-        <button class="small blue" onclick="genPitch('${esc(l.id)}')">✨ Message pro</button>
+        <button class="small blue" onclick="genPitch('${esc(l.id)}')">Message pro</button>
         ${l.status === 'nouveau' ? `<button class="small green" onclick="setStatus('${esc(l.id)}','contacte')">Marquer contacté</button>` : ''}
-        ${l.status === 'contacte' ? `<button class="small green" onclick="setStatus('${esc(l.id)}','gagne')">🎉 Gagné</button><button class="small red" onclick="setStatus('${esc(l.id)}','perdu')">Perdu</button>` : ''}
-        ${l.status === 'gagne' || l.status === 'perdu' ? `<button class="small ghost" onclick="setStatus('${esc(l.id)}','nouveau')">Réinitialiser</button>` : ''}
-        <button class="small ghost" onclick="toggleNotes('${esc(l.id)}')">📝 Notes</button>
+        ${l.status === 'contacte' ? `<button class="small green" onclick="setStatus('${esc(l.id)}','gagne')">Gagné</button><button class="small red" onclick="setStatus('${esc(l.id)}','perdu')">Perdu</button>` : ''}
+        ${l.status === 'nouveau' || l.status === 'contacte' ? `<button class="small red" onclick="setStatus('${esc(l.id)}','nowa')">Non dispo WA</button>` : ''}
+        ${l.status === 'gagne' || l.status === 'perdu' || l.status === 'nowa' ? `<button class="small ghost" onclick="setStatus('${esc(l.id)}','nouveau')">Réinitialiser</button>` : ''}
+        <button class="small ghost" onclick="toggleNotes('${esc(l.id)}')">Notes</button>
       </div>
       <div class="pitch-box" id="pitch-${esc(l.id)}"></div>
       <div class="notes-row" id="notes-${esc(l.id)}">
@@ -279,8 +333,7 @@ function render() {
 
 function updateStats() {
   document.getElementById('stats').style.display = '';
-  const t = ALL_LEADS.length;
-  document.getElementById('st-total').textContent = t;
+  document.getElementById('st-total').textContent = ALL_LEADS.length;
   document.getElementById('st-new').textContent = ALL_LEADS.filter(l => l.status === 'nouveau').length;
   document.getElementById('st-won').textContent = ALL_LEADS.filter(l => l.status === 'gagne').length;
   document.getElementById('st-hot').textContent = ALL_LEADS.filter(l => l.score >= 75).length;
@@ -308,12 +361,12 @@ async function runScan() {
     });
     ALL_LEADS = res.leads || [];
     updateStats(); render();
-    toast(`✅ ${res.found} prospects sans site trouvés · ${res.added} nouveaux · ${res.scanned} lieux scannés`);
+    toast(`${res.found} prospects sans site trouvés · ${res.added} nouveaux · ${res.scanned} lieux scannés`);
   } catch (e) {
-    toast('❌ ' + e.message, true);
+    toast(e.message, true);
   } finally {
     btn.disabled = false;
-    btn.textContent = '🚀 Lancer le scan';
+    btn.textContent = 'Lancer le scan';
   }
 }
 
@@ -322,8 +375,8 @@ async function loadLeads() {
     const res = await api('/api/leads');
     ALL_LEADS = res.leads || [];
     updateStats(); render();
-    if (ALL_LEADS.length) toast(`↻ ${ALL_LEADS.length} prospects chargés`);
-  } catch (e) { toast('❌ ' + e.message, true); }
+    if (ALL_LEADS.length) toast(`${ALL_LEADS.length} prospects chargés`);
+  } catch (e) { toast(e.message, true); }
 }
 
 async function setStatus(id, status) {
@@ -336,8 +389,9 @@ async function setStatus(id, status) {
     const i = ALL_LEADS.findIndex(l => l.id === id);
     if (i >= 0 && res.lead) ALL_LEADS[i] = res.lead;
     updateStats(); render();
-    toast({nouveau:'🆕 remis à nouveau',contacte:'📬 marqué contacté',gagne:'🎉 client gagné !',perdu:'❌ marqué perdu'}[status]);
-  } catch (e) { toast('❌ ' + e.message, true); }
+    const msg = {nouveau:'remis à nouveau',contacte:'marqué contacté',gagne:'client gagné',perdu:'marqué perdu',nowa:'marqué non dispo sur WhatsApp'}[status] || status;
+    toast(msg);
+  } catch (e) { toast(e.message, true); }
 }
 
 async function saveNotes(id, notes) {
@@ -347,8 +401,8 @@ async function saveNotes(id, notes) {
       headers: {'Content-Type': 'application/json'},
       body: JSON.stringify({ id, notes })
     });
-    toast('📝 Notes enregistrées');
-  } catch (e) { toast('❌ ' + e.message, true); }
+    toast('Notes enregistrées');
+  } catch (e) { toast(e.message, true); }
 }
 
 function toggleNotes(id) {
@@ -359,37 +413,36 @@ async function genPitch(id) {
   const box = document.getElementById('pitch-' + id);
   const lead = ALL_LEADS.find(l => l.id === id);
   box.classList.add('show');
-  box.textContent = '⏳ Rédaction du message…';
+  box.textContent = 'Rédaction du message…';
   try {
     const res = await api('/api/pitch', {
       method: 'POST',
       headers: {'Content-Type': 'application/json'},
       body: JSON.stringify({ lead })
     });
-    box.innerHTML = '';
     box.textContent = res.text;
     const tools = document.createElement('div');
     tools.className = 'pitch-tools';
     const copy = document.createElement('button');
-    copy.className = 'small blue'; copy.textContent = '📋 Copier';
+    copy.className = 'small blue'; copy.textContent = 'Copier';
     copy.onclick = async () => {
       await navigator.clipboard.writeText(res.text);
-      copy.textContent = '✅ Copié !';
-      setTimeout(() => copy.textContent = '📋 Copier', 1600);
+      copy.textContent = 'Copié';
+      setTimeout(() => copy.textContent = 'Copier', 1600);
     };
     tools.appendChild(copy);
     const wa = waLink(lead);
     if (wa) {
       const b = document.createElement('a');
-      b.href = `${wa}?text=${encodeURIComponent(res.text)}`;
+      b.href = `https://wa.me/${wa}?text=${encodeURIComponent(res.text)}`;
       b.target = '_blank'; b.rel = 'noopener';
-      b.style.cssText = 'background:var(--green);color:#04231a;padding:7px 12px;border-radius:8px;font-size:12.5px;font-weight:700;text-decoration:none';
-      b.textContent = '💬 Envoyer sur WhatsApp';
+      b.style.cssText = 'background:var(--btn);color:var(--btn-text);padding:7px 12px;border-radius:7px;font-size:12.5px;font-weight:600;text-decoration:none;display:inline-block';
+      b.textContent = 'Envoyer sur WhatsApp';
       tools.appendChild(b);
     }
     box.appendChild(tools);
   } catch (e) {
-    box.textContent = '❌ ' + e.message;
+    box.textContent = e.message;
   }
 }
 
@@ -405,7 +458,7 @@ function exportCsv() {
   a.href = URL.createObjectURL(new Blob(['\ufeff' + csv], {type:'text/csv;charset=utf-8'}));
   a.download = 'prospects.csv';
   a.click();
-  toast('📥 Export CSV téléchargé');
+  toast('Export CSV téléchargé');
 }
 
 document.getElementById('filters').addEventListener('click', e => {
