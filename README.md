@@ -13,7 +13,7 @@ Configurez ces variables **côté serveur uniquement** dans l’environnement du
 
 En local, le mot de passe est demandé dans l’interface et envoyé aux routes API en en-tête `Authorization: Bearer …`; il reste en mémoire dans l’onglet et sera redemandé après rechargement. En production, Vercel SSO protège l’interface et les routes API. Ne désactivez pas cette protection et n’ajoutez pas de domaine personnalisé sans protection équivalente.
 
-La clé service-role contourne les politiques RLS et reste uniquement côté serveur. La migration `supabase/migrations/20261219_restrict_leads_access.sql` retire l’accès direct aux prospects pour `anon` et `authenticated`; les fonctions serveur utilisent le rôle service-role derrière l’accès protégé.
+La clé service-role contourne les politiques RLS et reste uniquement côté serveur. La migration `supabase/migrations/20261219153657_restrict_leads_public_access.sql` retire l’accès direct aux prospects pour `anon` et `authenticated`; les fonctions serveur utilisent le rôle service-role derrière l’accès protégé.
 
 ## Démarrage local
 
