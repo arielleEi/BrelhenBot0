@@ -21,6 +21,19 @@ Configurez ces variables **côté serveur uniquement** dans l’environnement du
 
 La clé service-role contourne les politiques RLS et reste uniquement côté serveur. La migration `supabase/migrations/20261219153657_restrict_leads_public_access.sql` retire l’accès direct aux prospects pour `anon` et `authenticated`; les fonctions serveur utilisent le rôle service-role derrière l’accès protégé.
 
+## Vérification manuelle
+
+L’interface affiche un badge `Vu aujourd’hui`, `Vu hier`, `Vu il y a N j` (ou `Jamais vu`) à partir de `last_seen`. `last_seen` ne prouve pas que le commerce est ouvert : cela signifie seulement qu’il était encore présent dans OpenStreetMap lors du dernier scan.
+
+Utilisez les statuts manuels :
+
+- `a_verifier` — badge/bouton « À vérifier » : à confirmer avant de perdre du temps en pitch ;
+- `ferme` — bouton « Fermé » : établissement visiblement fermé ;
+- `nowa` — aucune réponse WhatsApp ;
+- `contacte`, `gagne`, `perdu` — cycle commercial.
+
+Le CSV d’export inclut `vu_le` (`last_seen` sinon `first_seen`) et le statut.
+
 ## Scan quotidien (cron)
 
 `vercel.json` déclare un cron `0 6 * * *` (06:00 UTC, soit 06:00 à Lomé) qui appelle `GET /api/cron/scan`. Le scan est **idempotent** : les prospects sont identifiés par leur id OpenStreetMap (`node/12345`, `way/67890`) et seules les nouveautés sont insérées, donc une livraison en double ne crée aucun doublon. La route déclare `maxDuration: 60` et le moteur s’arrête avant 55 s.
