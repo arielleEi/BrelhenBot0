@@ -110,6 +110,12 @@
   .badge.st.gagne { background: var(--btn); color: var(--btn-text); border-color: transparent; }
   .badge.st.perdu { background: var(--card); color: var(--muted); border-color: var(--border); }
   .badge.st.nowa { background: transparent; color: var(--muted); border: 1px dashed #3f3f46; }
+  .badge.st.a_verifier { background: #fef3c7; color: #78350f; border-color: transparent; }
+  .badge.st.ferme { background: transparent; color: #fca5a5; border-color: #7f1d1d; }
+  .badge.seen { font-variant-numeric: tabular-nums; }
+  .badge.seen.fresh { background: #14532d; color: #dcfce7; border-color: transparent; }
+  .badge.seen.stale { background: #422006; color: #fde68a; border-color: transparent; }
+  .badge.seen.very-stale, .badge.seen.missing { background: #450a0a; color: #fecaca; border-color: transparent; }
   .meta { color: var(--muted); font-size: 13px; margin-top: 6px; line-height: 1.55; display: flex; gap: 14px; flex-wrap: wrap; }
   .meta a { color: #a1a1aa; text-decoration: none; }
   .meta a:hover { color: var(--text); text-decoration: underline; }
@@ -207,6 +213,8 @@
       <div class="chip" data-f="gagne">Gagnés</div>
       <div class="chip" data-f="nowa">Non dispo WA</div>
       <div class="chip" data-f="perdu">Perdus</div>
+      <div class="chip" data-f="a_verifier">À vérifier</div>
+      <div class="chip" data-f="ferme">Fermés</div>
       <div class="chip" data-f="hot">Chauds (≥75)</div>
     </div>
     <div class="spacer"></div>
@@ -305,6 +313,17 @@ function scoreBadge(s) {
   return `<span class="badge score ${cls}">Score ${s}</span>`;
 }
 
+function lastSeenInfo(lastSeen) {
+  const time = Date.parse(lastSeen || '');
+  if (!Number.isFinite(time)) return { label: 'Jamais vu', cls: 'missing', title: 'Dernière observation inconnue' };
+  const days = Math.max(0, Math.floor((Date.now() - time) / 86400000));
+  const label = days === 0 ? 'Vu aujourd’hui' : days === 1 ? 'Vu hier' : `Vu il y a ${days} j`;
+  const cls = days <= 7 ? 'fresh' : days <= 30 ? 'stale' : 'very-stale';
+  return { label, cls, title: `Dernièrement vu dans OpenStreetMap le ${new Date(time).toLocaleString('fr-FR')}` };
+}
+
+const STATUS_LABEL = { nouveau: 'nouveau', contacte: 'contacté', gagne: 'gagné', perdu: 'perdu', nowa: 'non dispo WA', a_verifier: 'à vérifier', ferme: 'fermé' };
+
 function render() {
   const q = document.getElementById('search').value.toLowerCase().trim();
   const list = ALL_LEADS.filter(l => {
@@ -323,7 +342,8 @@ function render() {
     const tel = (l.phone || '').replace(/[^\d+]/g, '');
     const wa = waLink(l);
     const maps = `https://www.openstreetmap.org/${l.osm_type}/${l.osm_id}`;
-    const statusLabel = {nouveau:'nouveau',contacte:'contacté',gagne:'gagné',perdu:'perdu',nowa:'non dispo WA'}[l.status] || l.status;
+    const statusLabel = STATUS_LABEL[l.status] || l.status;
+    const seen = lastSeenInfo(l.last_seen || l.first_seen);
     return `
     <div class="lead" id="lead-${esc(l.id)}">
       ${thumbHtml(l)}
@@ -333,6 +353,7 @@ function render() {
           <span class="badge">${esc(cat)}</span>
           ${scoreBadge(l.score)}
           <span class="badge st ${esc(l.status)}">${esc(statusLabel)}</span>
+          <span class="badge seen ${seen.cls}" title="${esc(seen.title)}">${esc(seen.label)}</span>
         </div>
         <div class="meta">
           ${l.address ? `<span>${esc(l.address)}</span>` : ''}
@@ -345,10 +366,11 @@ function render() {
       </div>
       <div class="actions">
         <button class="small blue" onclick="genPitch('${esc(l.id)}')">Message pro</button>
+        ${l.status === 'nouveau' || l.status === 'contacte' || l.status === 'a_verifier' ? `<button class="small amber" onclick="setStatus('${esc(l.id)}','a_verifier')">À vérifier</button><button class="small red" onclick="setStatus('${esc(l.id)}','ferme')">Fermé</button>` : ''}
         ${l.status === 'nouveau' ? `<button class="small green" onclick="setStatus('${esc(l.id)}','contacte')">Marquer contacté</button>` : ''}
         ${l.status === 'contacte' ? `<button class="small green" onclick="setStatus('${esc(l.id)}','gagne')">Gagné</button><button class="small red" onclick="setStatus('${esc(l.id)}','perdu')">Perdu</button>` : ''}
         ${l.status === 'nouveau' || l.status === 'contacte' ? `<button class="small red" onclick="setStatus('${esc(l.id)}','nowa')">Non dispo WA</button>` : ''}
-        ${l.status === 'gagne' || l.status === 'perdu' || l.status === 'nowa' ? `<button class="small ghost" onclick="setStatus('${esc(l.id)}','nouveau')">Réinitialiser</button>` : ''}
+        ${l.status === 'gagne' || l.status === 'perdu' || l.status === 'nowa' || l.status === 'a_verifier' || l.status === 'ferme' ? `<button class="small ghost" onclick="setStatus('${esc(l.id)}','nouveau')">Réinitialiser</button>` : ''}
         <button class="small ghost" onclick="toggleNotes('${esc(l.id)}')">Notes</button>
       </div>
       <div class="pitch-box" id="pitch-${esc(l.id)}"></div>
@@ -462,7 +484,7 @@ async function setStatus(id, status) {
     const i = ALL_LEADS.findIndex(l => l.id === id);
     if (i >= 0 && res.lead) ALL_LEADS[i] = res.lead;
     updateStats(); render();
-    const msg = {nouveau:'remis à nouveau',contacte:'marqué contacté',gagne:'client gagné',perdu:'marqué perdu',nowa:'marqué non dispo sur WhatsApp'}[status] || status;
+    const msg = {nouveau:'remis à nouveau',contacte:'marqué contacté',gagne:'client gagné',perdu:'marqué perdu',nowa:'marqué non dispo sur WhatsApp',a_verifier:'marqué à vérifier',ferme:'marqué fermé'}[status] || status;
     toast(msg);
   } catch (e) { toast(e.message, true); }
 }
@@ -521,10 +543,10 @@ async function genPitch(id) {
 
 function exportCsv() {
   if (!ALL_LEADS.length) return toast('Aucun prospect à exporter', true);
-  const rows = [['nom','categorie','ville','adresse','telephone','whatsapp','email','score','statut','notes','osm']];
+  const rows = [['nom','categorie','ville','adresse','telephone','whatsapp','email','score','statut','notes','vu_le','osm']];
   ALL_LEADS.forEach(l => rows.push([
     l.name, l.category, l.city, l.address||'', l.phone||'', l.whatsapp||'', l.email||'',
-    l.score, l.status, l.notes||'', `https://www.openstreetmap.org/${l.osm_type}/${l.osm_id}`
+    l.score, l.status, l.notes||'', l.last_seen||l.first_seen||'', `https://www.openstreetmap.org/${l.osm_type}/${l.osm_id}`
   ]));
   const csv = rows.map(r => r.map(csvCell).join(';')).join('\n');
   const a = document.createElement('a');

@@ -60,6 +60,8 @@ test('allows only known lead statuses and bounded text fields', () => {
     status: 'gagne',
     notes: 'Rappeler demain',
   });
+  assert.deepEqual(validateLeadPatch({ status: 'a_verifier' }), { status: 'a_verifier' });
+  assert.deepEqual(validateLeadPatch({ status: 'ferme' }), { status: 'ferme' });
   assert.throws(() => validateLeadPatch({ status: 'admin' }), (error) => error.statusCode === 400);
   assert.throws(() => validateLeadPatch({ notes: 'x'.repeat(2001) }), (error) => error.statusCode === 400);
   assert.throws(() => validateLeadPatch({ pitch: 12 }), (error) => error.statusCode === 400);
