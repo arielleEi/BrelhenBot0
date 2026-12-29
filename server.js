@@ -3,7 +3,7 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const { scan, listLeads, updateLead, generatePitch } = require('./lib/bot');
-const { authenticate } = require('./lib/auth');
+const { authenticate, authenticateCron } = require('./lib/auth');
 
 const PORT = process.env.PORT || 3000;
 const PUB = path.join(__dirname, 'public');
@@ -25,11 +25,17 @@ function readBody(req) {
 
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, `http://${req.headers.host}`);
-  if (url.pathname.startsWith('/api/')) {
+  const isCron = url.pathname.startsWith('/api/cron/');
+  if (url.pathname.startsWith('/api/') && !isCron) {
     const auth = authenticate(req);
     if (!auth.ok) return json(res, auth.status, { error: auth.error });
   }
   try {
+    if (isCron && url.pathname === '/api/cron/scan' && (req.method === 'GET' || req.method === 'POST')) {
+      const auth = authenticateCron(req);
+      if (!auth.ok) return json(res, auth.status, { error: auth.error });
+      return json(res, 200, await scan({}));
+    }
     if (url.pathname === '/api/scan' && req.method === 'POST') {
       const { city, radius } = await readBody(req);
       return json(res, 200, await scan({ city, radius }));

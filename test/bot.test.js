@@ -1,6 +1,21 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { validateScanOptions, validateLeadPatch, toLead, runOverpass, listLeads } = require('../lib/bot');
+const { validateScanOptions, validateLeadPatch, toLead, runOverpass, listLeads, geminiModel, DEFAULT_GEMINI_MODEL } = require('../lib/bot');
+
+test('gemini model defaults to the cheap model and honors GEMINI_MODEL', () => {
+  const previous = process.env.GEMINI_MODEL;
+  try {
+    delete process.env.GEMINI_MODEL;
+    assert.equal(geminiModel(), DEFAULT_GEMINI_MODEL);
+    process.env.GEMINI_MODEL = 'gemini-3.5-flash';
+    assert.equal(geminiModel(), 'gemini-3.5-flash');
+    process.env.GEMINI_MODEL = '   ';
+    assert.equal(geminiModel(), DEFAULT_GEMINI_MODEL);
+  } finally {
+    if (previous === undefined) delete process.env.GEMINI_MODEL;
+    else process.env.GEMINI_MODEL = previous;
+  }
+});
 
 test('scan defaults are preserved', () => {
   assert.deepEqual(validateScanOptions(), { city: 'Lomé, Togo', radius: 8000 });
