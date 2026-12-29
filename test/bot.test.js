@@ -1,6 +1,16 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { validateScanOptions, validateLeadPatch, toLead, runOverpass, listLeads, geminiModel, DEFAULT_GEMINI_MODEL } = require('../lib/bot');
+const { validateScanOptions, validateLeadPatch, toLead, runOverpass, listLeads, geminiModel, DEFAULT_GEMINI_MODEL, phoneKindTg } = require('../lib/bot');
+
+test('Togo numbers starting with 7 or 9 are mobile, others are fixed', () => {
+  assert.equal(phoneKindTg('+228 90 00 00 01'), 'mobile');
+  assert.equal(phoneKindTg('00228 70 00 00 01'), 'mobile');
+  assert.equal(phoneKindTg('070000001'), 'mobile');
+  assert.equal(phoneKindTg('+228 22 00 00 01'), 'fixe');
+  assert.equal(phoneKindTg('+228 30 00 00 01'), 'fixe');
+  assert.equal(phoneKindTg('+33 6 00 00 00 01'), 'inconnue');
+  assert.equal(phoneKindTg(''), 'inconnue');
+});
 
 test('gemini model defaults to the cheap model and honors GEMINI_MODEL', () => {
   const previous = process.env.GEMINI_MODEL;

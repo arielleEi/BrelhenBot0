@@ -265,26 +265,27 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 
 const CAT_FR = {hotel:'hôtel',guest_house:'maison d’hôtes',restaurant:'restaurant',cafe:'café',bar:'bar',supermarket:'supermarché',boutique:'boutique',shop:'commerce',pharmacy:'pharmacie',clinic:'clinique',hairdresser:'coiffure',beauty:'beauté',spa:'spa',office:'entreprise',company:'entreprise',insurance:'assurance',craft:'atelier',fast_food:'restauration rapide',pub:'bar',doctors:'cabinet médical',hospital:'hôpital',veterinary:'vétérinaire',fitness_centre:'salle de sport',sports_centre:'club sportif',massage:'massage',alcohol:'vins-liquores',bus_station:'agence de voyage'};
 
-function normalizeTgPhone(raw) {
-  let d = String(raw || '').replace(/[^\d+]/g, '').replace(/\+/g, '');
-  if (!d) return null;
+function phoneInfoTg(raw) {
+  let d = String(raw || '').replace(/\D/g, '');
+  if (!d) return { digits: null, local: null, kind: 'inconnue' };
   if (d.startsWith('00228')) d = d.slice(5);
   else if (d.startsWith('228')) d = d.slice(3);
   if (d.startsWith('0') && d.length >= 9) d = d.slice(1);
-  if (d.length === 8) d = '228' + d;
-  if (!d.startsWith('228') || d.length < 11) return null;
-  return d;
+  if (d.length === 8) {
+    const local = d;
+    const kind = /^[79]\d{7}$/.test(local) ? 'mobile' : 'fixe';
+    return { digits: '228' + local, local, kind };
+  }
+  return { digits: null, local: null, kind: 'inconnue' };
 }
 
-function isLikelyMobile(lead) {
-  const d = normalizeTgPhone(lead.whatsapp || lead.phone || '');
-  if (!d) return false;
-  const local = d.slice(3);
-  return /^9\d{7}$/.test(local) || /^7\d{7}$/.test(local);
+function phoneKind(lead) {
+  return phoneInfoTg(lead.whatsapp || lead.phone || '').kind;
 }
 
 function waLink(lead) {
-  return normalizeTgPhone(lead.whatsapp || lead.phone || '');
+  const info = phoneInfoTg(lead.whatsapp || lead.phone || '');
+  return info.kind === 'mobile' ? info.digits : null;
 }
 
 function photoOf(l) {
@@ -341,6 +342,7 @@ function render() {
     const cat = CAT_FR[l.category] || l.category;
     const tel = (l.phone || '').replace(/[^\d+]/g, '');
     const wa = waLink(l);
+    const telKind = phoneKind(l);
     const maps = `https://www.openstreetmap.org/${l.osm_type}/${l.osm_id}`;
     const statusLabel = STATUS_LABEL[l.status] || l.status;
     const seen = lastSeenInfo(l.last_seen || l.first_seen);
@@ -359,7 +361,7 @@ function render() {
           ${l.address ? `<span>${esc(l.address)}</span>` : ''}
           <span>${esc(l.city)}</span>
           ${tel ? `<a href="tel:${esc(tel)}">${esc(l.phone)}</a>` : ''}
-          ${wa ? `<a href="https://wa.me/${esc(wa)}" target="_blank" rel="noopener">WhatsApp${isLikelyMobile(l) ? '' : ' (peut-être fixe)'}</a>` : ''}
+          ${wa ? `<a href="https://wa.me/${esc(wa)}" target="_blank" rel="noopener">WhatsApp</a>` : telKind === 'fixe' ? '<span title="Numéro togolais fixe : n’ouvre généralement pas WhatsApp.">Fixe</span>' : ''}
           ${l.email ? `<a href="mailto:${esc(l.email)}">${esc(l.email)}</a>` : ''}
           <a href="${maps}" target="_blank" rel="noopener">Fiche OSM</a>
         </div>
