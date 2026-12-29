@@ -21,6 +21,10 @@ Configurez ces variables **côté serveur uniquement** dans l’environnement du
 
 La clé service-role contourne les politiques RLS et reste uniquement côté serveur. La migration `supabase/migrations/20261219153657_restrict_leads_public_access.sql` retire l’accès direct aux prospects pour `anon` et `authenticated`; les fonctions serveur utilisent le rôle service-role derrière l’accès protégé.
 
+## Téléphones togolais
+
+Les numéros `+228` commençant par `7` ou `9` sont traités comme mobiles (et donc potentiellement WhatsApp). Tout autre indicatif local togolais à 8 chiffres est traité comme un fixe : le bot n’affiche pas de lien `wa.me` et n’accorde pas le bonus WhatsApp. Un numéro `whatsapp` saisi dans OpenStreetMap n’est pris en compte pour le score que s’il est aussi classé mobile.
+
 ## Vérification manuelle
 
 L’interface affiche un badge `Vu aujourd’hui`, `Vu hier`, `Vu il y a N j` (ou `Jamais vu`) à partir de `last_seen`. `last_seen` ne prouve pas que le commerce est ouvert : cela signifie seulement qu’il était encore présent dans OpenStreetMap lors du dernier scan.
