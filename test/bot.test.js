@@ -5,18 +5,27 @@ const { validateScanOptions, validateLeadPatch, toLead, runOverpass, listLeads, 
 test('premium scan only targets B2B/construction categories', () => {
   assert.equal(isPremiumCategory('lawyer'), true);
   assert.equal(isPremiumCategory('building_materials'), true);
+  assert.equal(isPremiumCategory('car'), true);
+  assert.equal(isPremiumCategory('car_rental'), true);
+  assert.equal(isPremiumCategory('estate_agent'), true);
   assert.equal(isPremiumCategory('restaurant'), false);
   assert.equal(isPremiumCategory('government'), false);
   const query = buildQuery(6.17, 1.23, 8000);
   assert.match(query, /building_materials/);
   assert.match(query, /lawyer/);
+  assert.match(query, /car_rental/);
+  assert.match(query, /estate_agent/);
   assert.match(query, /way\["office"/);
+  assert.match(query, /way\["amenity"/);
   assert.doesNotMatch(query, /node\["shop"\]/);
 });
 
 test('isGoodLead rejects non-premium categories and accepts B2B with a phone', () => {
   const base = { name: 'Cab Exemple', phone: '+228 90 00 00 01' };
   assert.equal(isGoodLead({ tags: { ...base, office: 'accountant' } }), true);
+  assert.equal(isGoodLead({ tags: { ...base, shop: 'car' } }), true);
+  assert.equal(isGoodLead({ tags: { ...base, amenity: 'car_rental' } }), true);
+  assert.equal(isGoodLead({ tags: { ...base, office: 'estate_agent' } }), true);
   assert.equal(isGoodLead({ tags: { ...base, shop: 'restaurant' } }), false);
   assert.equal(isGoodLead({ tags: { ...base, office: 'government', operator: 'mairie' } }), false);
 });

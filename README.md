@@ -23,9 +23,9 @@ La clé service-role contourne les politiques RLS et reste uniquement côté ser
 
 ## Ciblage premium B2B / construction
 
-BrelhenBot0 est volontairement resserré sur les prospects à forte valeur : entreprises de bâtiment et travaux, matériaux/quincaillerie, logistique/import-export/transitaires, et professions libérales (avocats, notaires, comptables, architectes, bureaux d’études, assurance). La requête Overpass n’élargit plus à tous les `shop=*` ; les résultats affichés sont filtrés sur ces catégories. Les anciennes fiches hors cible restent en base mais n’apparaissent plus dans la liste.
+BrelhenBot0 est volontairement resserré sur les prospects à forte valeur : vente et location de voitures, agences/gestion immobilière, entreprises de bâtiment et travaux, matériaux/quincaillerie, logistique/import-export/transitaires, et professions libérales (avocats, notaires, comptables, architectes, bureaux d’études, assurance). La requête Overpass n’élargit plus à tous les `shop=*` ; les résultats affichés sont filtrés sur ces catégories. Les anciennes fiches hors cible restent en base mais n’apparaissent plus dans la liste.
 
-La stratégie retenue : vendre un site vitrine convaincant — réalisations/références, formulaire ou WhatsApp de demande de devis, Google Maps, coordonnées visibles.
+La stratégie retenue : vendre un site vitrine convaincant — réalisations/références, formulaire ou WhatsApp de demande de devis/essai/visite, Google Maps, coordonnées visibles.
 
 ## Téléphones togolais
 
