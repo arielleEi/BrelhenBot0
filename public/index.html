@@ -184,7 +184,7 @@
 
   <div class="scan-box">
     <h1>Trouve des clients qui <em>n'ont pas encore de site internet</em></h1>
-    <p class="desc">Le bot scanne OpenStreetMap autour d'une ville, repère les commerces, hôtels, restaurants et cabinets <strong>sans site web</strong> mais avec un téléphone / WhatsApp / email, puis les classe par score de potentiel.</p>
+    <p class="desc">Le bot cible les prospects B2B et construction autour d'une ville — <strong>entreprises de bâtiment, matériaux, logistique/import-export, cabinets d’avocats/comptables/architectes/assurance</strong> — sans site web mais avec un téléphone / WhatsApp / email, puis les classe par score de potentiel.</p>
     <div class="scan-row">
       <input class="city" id="city" placeholder="Ville (ex: Lomé, Togo)" value="Lomé, Togo">
       <select id="radius">
@@ -263,7 +263,7 @@ function toast(msg, isErr = false) {
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-const CAT_FR = {hotel:'hôtel',guest_house:'maison d’hôtes',restaurant:'restaurant',cafe:'café',bar:'bar',supermarket:'supermarché',boutique:'boutique',shop:'commerce',pharmacy:'pharmacie',clinic:'clinique',hairdresser:'coiffure',beauty:'beauté',spa:'spa',office:'entreprise',company:'entreprise',insurance:'assurance',craft:'atelier',fast_food:'restauration rapide',pub:'bar',doctors:'cabinet médical',hospital:'hôpital',veterinary:'vétérinaire',fitness_centre:'salle de sport',sports_centre:'club sportif',massage:'massage',alcohol:'vins-liquores',bus_station:'agence de voyage'};
+const CAT_FR = {hotel:'hôtel',guest_house:'maison d’hôtes',restaurant:'restaurant',cafe:'café',bar:'bar',supermarket:'supermarché',boutique:'boutique',shop:'commerce',pharmacy:'pharmacie',clinic:'clinique',hairdresser:'coiffure',beauty:'beauté',spa:'spa',office:'entreprise',company:'entreprise',insurance:'assurance',lawyer:'avocat',notary:'notaire',accountant:'comptable',architect:'architecte',engineer:'bureau d’études',logistics:'logistique / import-export',freight_forwarder:'transitaire',freight_forwarding:'transitaire',import_export:'import-export',customs_agent:'transitaire en douane',construction:'construction',building_materials:'matériaux de construction',building_material:'matériaux de construction',construction_materials:'matériaux de construction',hardware:'quincaillerie',timber:'bois et menuiserie',builder:'bâtiment',carpenter:'menuiserie',electrician:'électricité',plumber:'plomberie',roofer:'couverture',painter:'peinture',bricklayer:'maçonnerie',mason:'maçonnerie',hvac:'climatisation / froid',locksmith:'serrurerie',metal_construction:'construction métallique',concrete_construction:'construction béton',tiles:'carrelage',tile:'carrelage',glass:'vitrerie',electrical:'électricité',plumbing:'plomberie',paint:'peinture',craft:'atelier',fast_food:'restauration rapide',pub:'bar',doctors:'cabinet médical',hospital:'hôpital',veterinary:'vétérinaire',fitness_centre:'salle de sport',sports_centre:'club sportif',massage:'massage',alcohol:'vins-liquores',bus_station:'agence de voyage'};
 
 function phoneInfoTg(raw) {
   let d = String(raw || '').replace(/\D/g, '');
