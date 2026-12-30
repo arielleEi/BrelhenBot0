@@ -21,6 +21,12 @@ Configurez ces variables **côté serveur uniquement** dans l’environnement du
 
 La clé service-role contourne les politiques RLS et reste uniquement côté serveur. La migration `supabase/migrations/20261219153657_restrict_leads_public_access.sql` retire l’accès direct aux prospects pour `anon` et `authenticated`; les fonctions serveur utilisent le rôle service-role derrière l’accès protégé.
 
+## Ciblage premium B2B / construction
+
+BrelhenBot0 est volontairement resserré sur les prospects à forte valeur : entreprises de bâtiment et travaux, matériaux/quincaillerie, logistique/import-export/transitaires, et professions libérales (avocats, notaires, comptables, architectes, bureaux d’études, assurance). La requête Overpass n’élargit plus à tous les `shop=*` ; les résultats affichés sont filtrés sur ces catégories. Les anciennes fiches hors cible restent en base mais n’apparaissent plus dans la liste.
+
+La stratégie retenue : vendre un site vitrine convaincant — réalisations/références, formulaire ou WhatsApp de demande de devis, Google Maps, coordonnées visibles.
+
 ## Téléphones togolais
 
 Les numéros `+228` commençant par `7` ou `9` sont traités comme mobiles (et donc potentiellement WhatsApp). Tout autre indicatif local togolais à 8 chiffres est traité comme un fixe : le bot n’affiche pas de lien `wa.me` et n’accorde pas le bonus WhatsApp. Un numéro `whatsapp` saisi dans OpenStreetMap n’est pris en compte pour le score que s’il est aussi classé mobile.

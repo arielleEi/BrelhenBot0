@@ -1,6 +1,26 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { validateScanOptions, validateLeadPatch, toLead, runOverpass, listLeads, geminiModel, DEFAULT_GEMINI_MODEL, phoneKindTg } = require('../lib/bot');
+const { validateScanOptions, validateLeadPatch, toLead, runOverpass, listLeads, geminiModel, DEFAULT_GEMINI_MODEL, phoneKindTg, buildQuery, isGoodLead, isPremiumCategory } = require('../lib/bot');
+
+test('premium scan only targets B2B/construction categories', () => {
+  assert.equal(isPremiumCategory('lawyer'), true);
+  assert.equal(isPremiumCategory('building_materials'), true);
+  assert.equal(isPremiumCategory('restaurant'), false);
+  assert.equal(isPremiumCategory('government'), false);
+  const query = buildQuery(6.17, 1.23, 8000);
+  assert.match(query, /building_materials/);
+  assert.match(query, /lawyer/);
+  assert.match(query, /way\["office"/);
+  assert.doesNotMatch(query, /node\["shop"\]/);
+});
+
+test('isGoodLead rejects non-premium categories and accepts B2B with a phone', () => {
+  const base = { name: 'Cab Exemple', phone: '+228 90 00 00 01' };
+  assert.equal(isGoodLead({ tags: { ...base, office: 'accountant' } }), true);
+  assert.equal(isGoodLead({ tags: { ...base, shop: 'restaurant' } }), false);
+  assert.equal(isGoodLead({ tags: { ...base, office: 'government', operator: 'mairie' } }), false);
+});
+
 
 test('Togo numbers starting with 7 or 9 are mobile, others are fixed', () => {
   assert.equal(phoneKindTg('+228 90 00 00 01'), 'mobile');
@@ -124,7 +144,7 @@ test('listLeads pages through rows beyond Supabase’s default row cap', async (
     const [start, end] = options.headers.Range.split('-').map(Number);
     ranges.push([start, end]);
     const total = 501;
-    const rows = Array.from({ length: total }, (_, index) => ({ id: `lead-${index}` }));
+    const rows = Array.from({ length: total }, (_, index) => ({ id: `lead-${index}`, category: 'accountant' }));
     return new Response(JSON.stringify(rows.slice(start, end + 1)), {
       status: 200,
       headers: { 'Content-Type': 'application/json' },
